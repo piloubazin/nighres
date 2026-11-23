@@ -14,6 +14,7 @@ from nighres.data.download_data import download_LesionTOADS_atlas
  
 def lesion_toads(target_images, modalities,
                   atlas_file=None, smoothing=0.2, 
+                  inhomogeneity=False,
                   max_iterations=80, max_difference=0.0001, 
                   max_gm_dist=3, max_interventricle_dist=25, 
                   max_ventricle_dist=2, atlas_prior=2.0,
@@ -35,9 +36,8 @@ def lesion_toads(target_images, modalities,
         {"T1_MPRAGE", "T1_SPGR", "FLAIR"} 
     atlas_file: str
         Location of the LesionTOADS atlas to use (default: None to use the default version)
-    results: str
-        Output maps computed, taken from: "hard segmentation","hard segmentation+memberships",
-        "cruise inputs","dura removal inputs" (default is "hard segmentation").
+    inhomogeneity: bool
+        Whether or not to correct for field inhomogeneities (default is False)
     align: str
         Type of atlas alignment from {"rigid","multi_fully_affine"} (default "multi_fully_affine")
     max_iterations: int
@@ -64,8 +64,9 @@ def lesion_toads(target_images, modalities,
         Dictionary collecting outputs under the following keys
         (suffix of output files in brackets)
 
-        * classification (niimg): Maximum classification labels (_ltoads-class)
-        * lesions (niimg): Lesion mask (_ltoads-lesion)
+        * class (niimg): Maximum classification labels (_ltoads-class)
+        * lesion (niimg): Lesion mask (_ltoads-lesion)
+        * mems (niimg): Maximum membership labels (_ltoads-mems)
 
     Notes
     ----------
@@ -99,7 +100,6 @@ def lesion_toads(target_images, modalities,
     norm_type = "Identity"
     centroid_mode = "prior"
     centroid_smoothness = 0.1
-    correct=True
     output_field=False
     correction_method = "Chebyshev"
     polynomial_degree = 3
@@ -138,7 +138,7 @@ def lesion_toads(target_images, modalities,
             and os.path.isfile(class_file) and os.path.isfile(mems_file) and os.path.isfile(lesion_file):
             
             print("skip computation (use existing results)")
-            output = {'classification': class_file, 'maxmem': mems_file, 'lesions': lesion_file}
+            output = {'class': class_file, 'mems': mems_file, 'lesion': lesion_file}
             return output
 
     contrasts = len(target_images)
@@ -167,7 +167,7 @@ def lesion_toads(target_images, modalities,
                                     rel_mode, centroid_mode, centroid_smoothness, 
                                     use_lesion_weight, align, norm_type, register, levels,
                                     init_align_iterations, main_align_iterations, demon_smoothing,
-                                    demon_scale, correct, output_field, correction_method,
+                                    demon_scale, inhomogeneity, output_field, correction_method,
                                     polynomial_degree, kernel_size, distance_mode, connectivity, topology_lut_dir)
     
     # load target image for parameters
@@ -249,9 +249,9 @@ def lesion_toads(target_images, modalities,
         save_volume(mems_file, mems_img)
         save_volume(lesion_file, lesion_img)
 
-        output= {'classification': class_file, 'maxmem': mems_file, 'lesions': lesion_file}
+        output= {'class': class_file, 'mems': mems_file, 'lesion': lesion_file}
         return output
     else:
-        output= {'classification': class_img, 'maxmem': mems_img, 'lesions': lesion_img}
+        output= {'class': class_img, 'mems': mems_img, 'lesion': lesion_img}
         return output
 
