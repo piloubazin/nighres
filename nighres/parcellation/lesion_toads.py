@@ -19,6 +19,8 @@ def lesion_toads(target_images, modalities,
                   max_gm_dist=3, max_interventricle_dist=25, 
                   max_ventricle_dist=2, atlas_prior=2.0,
                   align="multi_fully_affine", connectivity="18/6",
+                  norm_type = "Identity",
+                  centroid_mode = "none", centroid_smoothness = 0.5,
                   save_data=False, overwrite=False, output_dir=None,
                   file_name=None):
         
@@ -48,6 +50,14 @@ def lesion_toads(target_images, modalities,
         Topological connectivity from {"18/6", "6/18", "26/6", "6/26"} (default is "18/6")
     intensity_prior: float
         Importance scaling factor for the intensities in [0,1] (default is 1.0)
+    norm_type: str    
+        Method used to balance the contribution of different image modalities, either
+        "Identity" or "Diagonal Covariance" (default: "Identity").
+    centroid_mode: str
+        Method used to update the centroids, from {"none", "linked", "damped", "prior"},
+        defalut is "none".
+    centroid_smoothness: float
+        Ratio of smoothing involved in the centroid udapting in [0,1] (default 0.5).
     save_data: bool
         Save output data to file (default is False)
     overwrite: bool
@@ -97,9 +107,6 @@ def lesion_toads(target_images, modalities,
     rel_mode = "diffeomorphism"
     demon_scale = 2.0
     demon_smoothing = 1.0
-    norm_type = "Identity"
-    centroid_mode = "prior"
-    centroid_smoothness = 0.1
     output_field=False
     correction_method = "Chebyshev"
     polynomial_degree = 3

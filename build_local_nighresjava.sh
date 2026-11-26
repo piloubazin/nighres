@@ -213,7 +213,7 @@ cd $nighres_local
 ## WRAP TO PYTHON
 #
 # link to libjvm.so
-ln -s $JAVA_HOME/lib/server/libjvm.so libjvm.so
+ln -s -f $JAVA_HOME/lib/server/libjvm.so libjvm.so
 
 cd $nighres_local/nighresjava
 
